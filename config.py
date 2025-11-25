@@ -8,6 +8,7 @@ API_ID = int(os.getenv('API_ID'))
 API_HASH = os.getenv('API_HASH')
 PHONE_NUMBER = os.getenv('PHONE_NUMBER')
 TARGET_GROUP = os.getenv('TARGET_GROUP')
+LOGIN_PASSWORD = os.getenv('LOGIN_PASSWORD')
 
 # Database Config
 DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite:///durian_prices.db')

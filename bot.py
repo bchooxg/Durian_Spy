@@ -1,4 +1,6 @@
 from telethon import TelegramClient, events
+from telethon.errors import SessionPasswordNeededError
+
 import config
 from price_parser import DurianPriceParser
 from database import add_price, aggregate_candles
@@ -11,12 +13,27 @@ class DurianTrackerBot:
             'durian_session',
             config.API_ID,
             config.API_HASH
+
         )
         self.parser = DurianPriceParser()
 
     async def start(self):
         """Start the userbot"""
-        await self.client.start(phone=config.PHONE_NUMBER)
+        try:
+            # Try normal start first (Telethon will prompt for code interactively if needed)
+            await self.client.start(phone=config.PHONE_NUMBER)
+        except SessionPasswordNeededError:
+            # Two\-step verification (password) required
+            pwd = getattr(config, 'LOGIN_PASSWORD', None) or getattr(config, 'TWOFA_PASSWORD', None)
+            if not pwd:
+                print("❌ Two-step password required but no password set in config.LOGIN_PASSWORD or config.TWOFA_PASSWORD")
+                return
+            # Provide the password to start
+            await self.client.start(phone=config.PHONE_NUMBER, password=pwd)
+        except Exception as e:
+            print(f"❌ Error starting client: {e}")
+            return
+
         print("✅ Bot started successfully!")
 
         # Get target group info
